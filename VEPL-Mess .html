@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VEPL MESS TP-02</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#16302B;
+    --navy-light:#1F433C;
+    --bg:#EFF2ED;
+    --card:#FFFFFF;
+    --gold:#C08A2E;
+    --gold-soft:#EADFC6;
+    --text:#1B241F;
+    --text-soft:#5B6660;
+    --success:#2F7D5C;
+    --success-bg:#E4F1EA;
+    --danger:#B23A2E;
+    --danger-bg:#FBE9E6;
+    --warn:#A9761F;
+    --warn-bg:#F6ECD8;
+    --border:#DDE3DC;
+    --shadow:0 1px 3px rgba(22,48,43,0.08), 0 1px 2px rgba(22,48,43,0.06);
+    --shadow-md:0 4px 14px rgba(22,48,43,0.10);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:'Hind', sans-serif; min-height:100vh;
+  }
+  .num{ font-family:'Poppins', sans-serif; }
+
+  .topbar{
+    background:var(--navy); color:#fff; padding:14px 24px;
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
+    position:sticky; top:0; z-index:15;
+  }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand-mark{
+    width:36px; height:36px; border-radius:9px; background:var(--gold);
+    display:flex; align-items:center; justify-content:center; font-family:'Poppins'; font-weight:800; color:var(--navy); font-size:1.1rem;
+  }
+  .brand-text .title{ font-weight:700; font-size:1.05rem; line-height:1.1; }
+  .brand-text .tag{ font-size:0.7rem; color:#B9CCC5; }
+  .user-chip{ display:flex; align-items:center; gap:10px; }
+  .avatar{
+    width:32px; height:32px; border-radius:50%; background:var(--gold-soft); color:var(--navy);
+    font-family:'Poppins'; font-weight:700; font-size:0.85rem; display:flex; align-items:center; justify-content:center;
+    overflow:hidden; flex-shrink:0;
+  }
+  .avatar img, .profile-avatar img, .thumb img{ width:100%; height:100%; object-fit:cover; border-radius:50%; }
+  .thumb{
+    width:28px; height:28px; border-radius:50%; background:var(--gold-soft); color:var(--navy);
+    font-family:'Poppins'; font-weight:700; font-size:0.72rem; display:inline-flex; align-items:center; justify-content:center;
+    overflow:hidden; vertical-align:middle; margin-right:8px; flex-shrink:0;
+  }
+  .avatar-wrap{ position:relative; display:inline-block; }
+  .avatar-edit-btn{
+    position:absolute; bottom:-2px; right:-2px; width:22px; height:22px; border-radius:50%;
+    background:var(--gold); color:var(--navy); border:2px solid var(--card); font-size:0.7rem;
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .hidden-file{ display:none; }
+
+  .role-pill{
+    background:rgba(255,255,255,0.15); font-size:0.65rem; font-weight:700; letter-spacing:0.4px;
+    padding:2px 8px; border-radius:20px; margin-left:6px; text-transform:uppercase;
+  }
+  .btn{ font-family:'Hind'; font-weight:600; border:none; border-radius:8px; padding:9px 16px; cursor:pointer; font-size:0.86rem; transition:all 0.12s ease; }
+  .btn:active{ transform:scale(0.97); }
+  .btn-primary{ background:var(--gold); color:var(--navy); }
+  .btn-primary:hover{ box-shadow:var(--shadow-md); }
+  .btn-outline{ background:transparent; color:#fff; border:1.5px solid rgba(255,255,255,0.4); }
+  .btn-outline:hover{ background:rgba(255,255,255,0.1); }
+  .btn-secondary{ background:var(--navy-light); color:#fff; }
+  .btn-danger-ghost{ background:transparent; color:var(--danger); border:1px solid var(--danger); padding:5px 10px; font-size:0.76rem; }
+  .btn-success{ background:var(--success); color:#fff; }
+  .btn-sm{ padding:6px 12px; font-size:0.78rem; }
+  .btn-block{ width:100%; }
+  .btn[disabled]{ opacity:0.5; cursor:not-allowed; }
+
+  .tabbar{
+    background:var(--card); border-bottom:1px solid var(--border);
+    display:flex; gap:4px; padding:0 24px; overflow-x:auto;
+  }
+  .tab-item{
+    padding:13px 16px; font-size:0.86rem; font-weight:600; color:var(--text-soft);
+    cursor:pointer; border-bottom:2.5px solid transparent; white-space:nowrap;
+  }
+  .tab-item.active{ color:var(--navy); border-bottom-color:var(--gold); }
+
+  main{ max-width:1080px; margin:0 auto; padding:24px; }
+
+  .page-head{ margin-bottom:18px; display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+  .page-head h2{ margin:0 0 2px 0; font-size:1.35rem; font-weight:700; }
+  .page-head p{ margin:0; color:var(--text-soft); font-size:0.86rem; }
+
+  .stat-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:22px; }
+  .stat-card{
+    background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px;
+    box-shadow:var(--shadow);
+  }
+  .stat-card .label{ font-size:0.74rem; color:var(--text-soft); font-weight:600; text-transform:uppercase; letter-spacing:0.3px; }
+  .stat-card .value{ font-family:'Poppins'; font-size:1.55rem; font-weight:700; margin-top:6px; }
+  .stat-card.success .value{ color:var(--success); }
+  .stat-card.danger .value{ color:var(--danger); }
+  .stat-card.warn .value{ color:var(--warn); }
+
+  .card{
+    background:var(--card); border:1px solid var(--border); border-radius:10px; padding:18px;
+    box-shadow:var(--shadow); margin-bottom:20px;
+  }
+  .card-title{ font-size:1.02rem; font-weight:700; margin:0 0 14px 0; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+  .card-title .count{ font-size:0.76rem; font-weight:600; color:var(--text-soft); background:var(--bg); padding:2px 10px; border-radius:20px; }
+
+  input, select{
+    font-family:'Hind'; font-size:0.92rem; padding:9px 12px; border:1px solid var(--border);
+    border-radius:8px; background:var(--bg); color:var(--text); width:100%;
+  }
+  input:focus, select:focus{ outline:2px solid var(--gold); outline-offset:1px; }
+  label{ font-size:0.76rem; color:var(--text-soft); font-weight:600; display:block; margin-bottom:5px; }
+  .field{ margin-bottom:12px; }
+  .field-row{ display:grid; grid-template-columns:1fr 1fr auto; gap:10px; align-items:end; }
+  @media (max-width:560px){ .field-row{ grid-template-columns:1fr; } }
+
+  .meal-list{ display:flex; flex-direction:column; gap:8px; }
+  .meal-row{
+    display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    padding:11px 14px; border:1px solid var(--border); border-radius:8px; background:var(--bg);
+  }
+  .meal-row .name{ font-weight:600; font-size:0.9rem; display:flex; align-items:center; }
+  .meal-toggles{ display:flex; gap:8px; }
+  .meal-toggle{
+    font-size:0.78rem; font-weight:700; padding:6px 14px; border-radius:20px; border:1.5px solid var(--border);
+    background:var(--card); color:var(--text-soft); cursor:pointer;
+  }
+  .meal-toggle.on{ background:var(--success); border-color:var(--success); color:#fff; }
+
+  .table-wrap{ overflow-x:auto; }
+  table{ width:100%; border-collapse:collapse; font-size:0.85rem; }
+  th, td{ padding:10px 12px; text-align:left; border-bottom:1px solid var(--border); white-space:nowrap; }
+  th{ color:var(--text-soft); font-weight:700; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.4px; background:var(--bg); }
+  tr:last-child td{ border-bottom:none; }
+  .amt-pos{ color:var(--success); font-weight:700; }
+  .amt-neg{ color:var(--danger); font-weight:700; }
+  .badge{ padding:3px 9px; border-radius:20px; font-size:0.72rem; font-weight:700; }
+  .badge.success{ background:var(--success-bg); color:var(--success); }
+  .badge.danger{ background:var(--danger-bg); color:var(--danger); }
+  .badge.warn{ background:var(--warn-bg); color:var(--warn); }
+
+  .att-grid-wrap{ overflow-x:auto; }
+  .att-table{ border-collapse:collapse; font-size:0.78rem; min-width:100%; }
+  .att-table th, .att-table td{ border:1px solid var(--border); padding:6px 8px; text-align:center; }
+  .att-table th.name-col, .att-table td.name-col{ text-align:left; position:sticky; left:0; background:var(--card); z-index:2; min-width:130px; font-weight:600; }
+  .att-table th{ background:var(--bg); font-weight:700; font-size:0.68rem; color:var(--text-soft); }
+  .att-table th.name-col{ background:var(--bg); z-index:3;}
+  .att-cell{ display:flex; gap:3px; justify-content:center; }
+  .dot{ width:9px; height:9px; border-radius:50%; background:var(--border); }
+  .dot.on-subah{ background:var(--gold); }
+  .dot.on-sham{ background:var(--navy-light); }
+  .legend{ display:flex; gap:16px; font-size:0.76rem; color:var(--text-soft); margin-top:10px; flex-wrap:wrap; }
+  .legend span{ display:flex; align-items:center; gap:6px; }
+
+  .login-shell{ min-height:calc(100vh - 66px); display:flex; align-items:center; justify-content:center; padding:24px; }
+  .login-box{
+    display:grid; grid-template-columns:1fr 1fr; max-width:820px; width:100%; background:var(--card);
+    border-radius:16px; overflow:hidden; box-shadow:var(--shadow-md); border:1px solid var(--border);
+  }
+  @media (max-width:680px){ .login-box{ grid-template-columns:1fr; } .login-visual{ display:none; } }
+  .login-visual{
+    background:linear-gradient(155deg, var(--navy) 0%, var(--navy-light) 100%);
+    color:#fff; padding:36px 30px; display:flex; flex-direction:column; justify-content:space-between;
+  }
+  .login-visual h3{ font-size:1.4rem; margin:0 0 10px 0; font-weight:700; }
+  .login-visual p{ font-size:0.88rem; color:#C9D8D2; line-height:1.6; margin:0; }
+  .login-visual .feat{ display:flex; align-items:flex-start; gap:10px; margin-top:16px; font-size:0.84rem; color:#DCE8E3; }
+  .login-visual .feat .dotm{ width:6px; height:6px; border-radius:50%; background:var(--gold); margin-top:7px; flex-shrink:0; }
+  .login-form-side{ padding:34px 30px; }
+  .login-form-side h2{ margin:0 0 4px 0; font-size:1.3rem; font-weight:700; }
+  .login-form-side .sub{ color:var(--text-soft); font-size:0.85rem; margin-bottom:20px; }
+  .tab-row{ display:flex; gap:4px; margin-bottom:20px; background:var(--bg); padding:4px; border-radius:10px; }
+  .tab-btn{ flex:1; text-align:center; padding:8px 4px; border-radius:7px; cursor:pointer; font-weight:600; font-size:0.78rem; color:var(--text-soft); }
+  .tab-btn.active{ background:var(--navy); color:#fff; }
+  .error-msg{ color:var(--danger); font-size:0.78rem; margin:-4px 0 10px 0; min-height:1em; font-weight:600; }
+  .hint{ text-align:center; margin-top:14px; font-size:0.78rem; color:var(--text-soft); }
+  .hint b{ color:var(--navy); }
+
+  .profile-head{ display:flex; align-items:center; gap:16px; margin-bottom:20px; flex-wrap:wrap; }
+  .profile-avatar{
+    width:58px; height:58px; border-radius:50%; background:var(--navy); color:#fff;
+    font-family:'Poppins'; font-weight:700; font-size:1.3rem; display:flex; align-items:center; justify-content:center;
+  }
+  .profile-head .p-name{ font-size:1.25rem; font-weight:700; }
+  .profile-head .p-sub{ color:var(--text-soft); font-size:0.82rem; }
+
+  .empty{ color:var(--text-soft); font-style:italic; padding:18px 0; text-align:center; font-size:0.86rem; }
+  .footer-note{ text-align:center; color:var(--text-soft); font-size:0.76rem; padding:20px 0 6px 0; }
+
+  .toast{
+    position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--navy); color:#fff;
+    padding:10px 22px; border-radius:8px; font-size:0.85rem; opacity:0; pointer-events:none;
+    transition:opacity 0.25s ease; z-index:40; text-align:center; max-width:90%; box-shadow:var(--shadow-md);
+  }
+  .toast.show{ opacity:1; }
+
+  .modal-backdrop{ position:fixed; inset:0; background:rgba(15,25,22,0.5); display:none; align-items:center; justify-content:center; z-index:30; padding:16px; }
+  .modal-backdrop.show{ display:flex; }
+  .modal{ background:var(--card); border-radius:12px; padding:22px; max-width:340px; width:100%; box-shadow:var(--shadow-md); max-height:90vh; overflow-y:auto; }
+  .modal h3{ margin:0 0 14px 0; font-size:1.05rem; font-weight:700; }
+  .modal-actions{ display:flex; gap:8px; justify-content:flex-end; margin-top:6px; }
+  .loading{ text-align:center; padding:80px 20px; color:var(--text-soft); }
+
+  .qr-preview{ width:150px; height:150px; border:1px solid var(--border); border-radius:8px; object-fit:contain; background:var(--bg); }
+  .pay-row{ display:flex; gap:14px; flex-wrap:wrap; align-items:flex-start; }
+
+  /* Bill / receipt */
+  .receipt{
+    border:1.5px dashed var(--border); border-radius:10px; padding:18px; background:var(--bg);
+  }
+  .receipt-row{ display:flex; justify-content:space-between; font-size:0.86rem; padding:5px 0; }
+  .receipt-row.total{ border-top:1.5px dashed var(--border); margin-top:6px; padding-top:10px; font-weight:700; font-size:0.98rem; }
+  #printArea{ display:none; }
+  @media print{
+    body *{ visibility:hidden; }
+    #printArea, #printArea *{ visibility:visible; }
+    #printArea{ display:block; position:absolute; top:0; left:0; width:100%; padding:20px; }
+  }
+
+  @media (max-width:640px){
+    .pay-row{ flex-direction:column; }
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark">V</div>
+    <div class="brand-text"><div class="title">VEPL MESS TP-02</div><div class="tag">Attendance &amp; Advance Tracker</div></div>
+  </div>
+  <div class="user-chip" id="userChip"></div>
+</div>
+<div class="tabbar" id="tabbar" style="display:none;"></div>
+
+<main id="app"><div class="loading">डेटा लोड हो रहा है...</div></main>
+<div id="printArea"></div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-backdrop" id="advanceModal">
+  <div class="modal">
+    <h3 id="advanceModalTitle">एडवांस जोड़ें</h3>
+    <div class="field"><label>राशि (₹)</label><input type="number" id="advanceInput" min="1" placeholder="जैसे 500"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeAdvanceModal()">रद्द करें</button>
+      <button class="btn btn-primary" onclick="confirmAdvance()">जमा करें</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="editModal">
+  <div class="modal">
+    <h3 id="editModalTitle">सदस्य संपादित करें</h3>
+    <div style="text-align:center;margin-bottom:14px;">
+      <div class="avatar-wrap">
+        <div class="profile-avatar" id="editPhotoPreview" style="width:58px;height:58px;font-size:1.1rem;"></div>
+        <label class="avatar-edit-btn" title="फोटो बदलें">✎<input type="file" accept="image/*" class="hidden-file" onchange="handleEditPhotoUpload(event)"></label>
+      </div>
+    </div>
+    <div class="field"><label>नाम</label><input type="text" id="editNameInput" placeholder="सदस्य का नाम"></div>
+    <div class="field"><label>पिन (4 अंक)</label><input type="password" id="editPinInput" maxlength="4" placeholder="****"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeEditModal()">रद्द करें</button>
+      <button class="btn btn-primary" onclick="saveMemberEdit()">सेव करें</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'mess-ledger-shared-state';
+let state = null;
+let currentUser = null;
+let loginTab = 'member';
+let adminView = 'dashboard';
+let memberView = 'overview';
+let advanceTargetId = null;
+let editTargetId = null;
+let selectedBillMonth = null; // shared month-selector state, YYYY-MM
+
+/* ---------- date helpers ---------- */
+function todayKey(){
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function todayDisplay(){
+  const d = new Date();
+  const days=['रविवार','सोमवार','मंगलवार','बुधवार','गुरुवार','शुक्रवार','शनिवार'];
+  const months=['जनवरी','फ़रवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर'];
+  return days[d.getDay()]+', '+d.getDate()+' '+months[d.getMonth()]+' '+d.getFullYear();
+}
+function fmtShort(dk){
+  const [y,m,d]=dk.split('-');
+  const months=['जन','फ़र','मार्च','अप्रै','मई','जून','जुल','अग','सित','अक्टू','नव','दिस'];
+  return d+' '+months[parseInt(m)-1];
+}
+function last14Dates(){
+  const arr=[];
+  for(let i=13;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    arr.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));
+  }
+  return arr;
+}
+function monthKeyOf(dk){ return dk.slice(0,7); }
+function currentMonthKey(){ return todayKey().slice(0,7); }
+function monthLabel(mk){
+  const months=['जनवरी','फ़रवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर'];
+  const [y,m]=mk.split('-');
+  return months[parseInt(m)-1]+' '+y;
+}
+function allKnownMonths(){
+  const set = new Set([currentMonthKey()]);
+  Object.keys(state.meals).forEach(dk=>set.add(monthKeyOf(dk)));
+  state.members.forEach(m=>(m.advances||[]).forEach(a=>set.add(monthKeyOf(a.date))));
+  return Array.from(set).sort().reverse();
+}
+function initials(name){ return name.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase(); }
+function escapeHtml(str){ const div=document.createElement('div'); div.textContent=str; return div.innerHTML; }
+
+/* ---------- state ---------- */
+function defaultState(){
+  return { rate:60, adminPin:'1234', adminPhoto:null, members:[], meals:{}, payments:[],
+    upi:{ vpa:'', payeeName:'VEPL MESS TP-02', qrImage:null } };
+}
+async function loadState(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, true);
+    if(res && res.value){
+      state = JSON.parse(res.value);
+      if(typeof state.rate!=='number') state.rate=60;
+      if(!state.adminPin) state.adminPin='1234';
+      if(!state.members) state.members=[];
+      if(!state.meals) state.meals={};
+      if(!state.payments) state.payments=[];
+      if(!state.upi) state.upi={ vpa:'', payeeName:'VEPL MESS TP-02', qrImage:null };
+    } else state = defaultState();
+  } catch(e){ state = defaultState(); }
+  selectedBillMonth = currentMonthKey();
+  render();
+}
+async function saveState(){
+  try{
+    const result = await window.storage.set(STORAGE_KEY, JSON.stringify(state), true);
+    if(!result) showToast('सेव करने में समस्या हुई');
+  } catch(e){ showToast('सेव करने में समस्या हुई'); }
+}
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+/* ---------- ledger math ---------- */
+function mealsEatenBy(id){
+  let subah=0, sham=0;
+  for(const date in state.meals){
+    const d=state.meals[date];
+    if(d.subah && d.subah.includes(id)) subah++;
+    if(d.sham && d.sham.includes(id)) sham++;
+  }
+  return { subah, sham, total: subah+sham };
+}
+function mealsInMonth(id, mk){
+  let subah=0, sham=0;
+  for(const date in state.meals){
+    if(monthKeyOf(date)!==mk) continue;
+    const d=state.meals[date];
+    if(d.subah && d.subah.includes(id)) subah++;
+    if(d.sham && d.sham.includes(id)) sham++;
+  }
+  return { subah, sham, total: subah+sham };
+}
+function advanceTotal(m){ return (m.advances||[]).reduce((a,b)=>a+b.amount,0); }
+function balanceOf(m){ const eaten=mealsEatenBy(m.id).total; return advanceTotal(m) - eaten*state.rate; }
+function paidInMonth(m, mk){ return (m.advances||[]).filter(a=>monthKeyOf(a.date)===mk).reduce((a,b)=>a+b.amount,0); }
+function billForMonth(m, mk){
+  const eaten = mealsInMonth(m.id, mk);
+  const amountDue = eaten.total * state.rate;
+  const paid = paidInMonth(m, mk);
+  const pendingReq = state.payments.filter(p=>p.memberId===m.id && p.month===mk && p.status==='pending').reduce((a,b)=>a+b.amount,0);
+  return { eaten, amountDue, paid, remaining: amountDue - paid, pendingReq };
+}
+
+function toggleMeal(id, slot){
+  const dk = todayKey();
+  if(!state.meals[dk]) state.meals[dk] = { subah:[], sham:[] };
+  const arr = state.meals[dk][slot];
+  const idx = arr.indexOf(id);
+  if(idx===-1) arr.push(id); else arr.splice(idx,1);
+  saveState(); render();
+}
+
+/* ---------- auth ---------- */
+function switchLoginTab(t){ loginTab=t; render(); }
+function doMemberLogin(){
+  const sel=document.getElementById('loginMemberSelect');
+  const pin=document.getElementById('loginMemberPin').value.trim();
+  const err=document.getElementById('loginError');
+  const m=state.members.find(x=>x.id===sel.value);
+  if(!m){ err.textContent='सदस्य चुनें'; return; }
+  if(m.pin!==pin){ err.textContent='गलत पिन'; return; }
+  currentUser={type:'member', id:m.id}; memberView='overview'; render();
+}
+function doRegister(){
+  const name=document.getElementById('regName').value.trim();
+  const pin=document.getElementById('regPin').value.trim();
+  const err=document.getElementById('loginError');
+  if(!name){ err.textContent='नाम लिखें'; return; }
+  if(!/^\d{4}$/.test(pin)){ err.textContent='पिन 4 अंकों का होना चाहिए'; return; }
+  if(state.members.some(m=>m.name.toLowerCase()===name.toLowerCase())){ err.textContent='यह नाम पहले से मौजूद है'; return; }
+  const id='m_'+Date.now()+'_'+Math.floor(Math.random()*1000);
+  state.members.push({ id, name, pin, advances:[], joined: todayKey() });
+  saveState();
+  currentUser={type:'member', id}; memberView='overview'; render();
+  showToast('स्वागत है, '+name+'!');
+}
+function doAdminLogin(){
+  const pin=document.getElementById('loginAdminPin').value.trim();
+  const err=document.getElementById('loginError');
+  if(pin!==state.adminPin){ err.textContent='गलत एडमिन पिन'; return; }
+  currentUser={type:'admin'}; adminView='dashboard'; render();
+}
+function logout(){ currentUser=null; loginTab='member'; render(); }
+
+function switchAdminView(v){ adminView=v; render(); }
+function switchMemberView(v){ memberView=v; render(); }
+function changeBillMonth(v){ selectedBillMonth=v; render(); }
+
+/* ---------- admin: members ---------- */
+function addMemberAdmin(){
+  const nameInput=document.getElementById('newMemberName');
+  const pinInput=document.getElementById('newMemberPin');
+  const name=nameInput.value.trim(); const pin=pinInput.value.trim();
+  if(!name){ showToast('नाम लिखें'); return; }
+  if(!/^\d{4}$/.test(pin)){ showToast('पिन 4 अंकों का हो'); return; }
+  if(state.members.some(m=>m.name.toLowerCase()===name.toLowerCase())){ showToast('यह नाम पहले से है'); return; }
+  const id='m_'+Date.now()+'_'+Math.floor(Math.random()*1000);
+  state.members.push({ id, name, pin, advances:[], joined: todayKey() });
+  nameInput.value=''; pinInput.value='';
+  saveState(); render();
+  showToast(name+' जोड़ा गया');
+}
+function removeMember(id){
+  const m=state.members.find(x=>x.id===id); if(!m) return;
+  if(!confirm(m.name+' को हटाना है?')) return;
+  state.members=state.members.filter(x=>x.id!==id);
+  for(const date in state.meals){
+    state.meals[date].subah=(state.meals[date].subah||[]).filter(x=>x!==id);
+    state.meals[date].sham=(state.meals[date].sham||[]).filter(x=>x!==id);
+  }
+  state.payments = state.payments.filter(p=>p.memberId!==id);
+  saveState(); render();
+}
+function openAdvanceModal(id){
+  advanceTargetId=id;
+  const m=state.members.find(x=>x.id===id);
+  document.getElementById('advanceModalTitle').textContent=m.name+' — एडवांस जोड़ें';
+  document.getElementById('advanceInput').value='';
+  document.getElementById('advanceModal').classList.add('show');
+}
+function closeAdvanceModal(){ document.getElementById('advanceModal').classList.remove('show'); advanceTargetId=null; }
+function confirmAdvance(){
+  const val=parseFloat(document.getElementById('advanceInput').value);
+  if(!val || val<=0){ showToast('सही राशि डालें'); return; }
+  const m=state.members.find(x=>x.id===advanceTargetId); if(!m) return;
+  if(!m.advances) m.advances=[];
+  m.advances.push({ amount:val, date:todayKey(), source:'cash' });
+  saveState(); closeAdvanceModal(); render();
+  showToast('₹'+val+' जमा किया गया');
+}
+function updateRate(val){ const n=parseFloat(val); if(n>0){ state.rate=n; saveState(); render(); } }
+function updateAdminPin(val){ if(/^\d{4}$/.test(val)){ state.adminPin=val; saveState(); showToast('एडमिन पिन बदल गया'); } }
+
+/* ---------- photo upload ---------- */
+function readAndResizeImage(file, maxSize, quality, callback){
+  if(!file || !file.type.startsWith('image/')){ showToast('कृपया एक फोटो चुनें'); return; }
+  const reader = new FileReader();
+  reader.onload = function(e){
+    const img = new Image();
+    img.onload = function(){
+      let w = img.width, h = img.height;
+      if(w > h){ if(w > maxSize){ h = Math.round(h*maxSize/w); w = maxSize; } }
+      else { if(h > maxSize){ w = Math.round(w*maxSize/h); h = maxSize; } }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      callback(canvas.toDataURL('image/jpeg', quality));
+    };
+    img.onerror = function(){ showToast('फोटो लोड नहीं हो पाई'); };
+    img.src = e.target.result;
+  };
+  reader.onerror = function(){ showToast('फोटो पढ़ने में समस्या हुई'); };
+  reader.readAsDataURL(file);
+}
+function handleMemberPhotoUpload(evt, id){
+  readAndResizeImage(evt.target.files[0], 240, 0.78, function(dataUrl){
+    const m = state.members.find(x=>x.id===id); if(!m) return;
+    m.photo = dataUrl; saveState(); render();
+    showToast('फोटो अपडेट हो गई');
+  });
+}
+function handleAdminPhotoUpload(evt){
+  readAndResizeImage(evt.target.files[0], 240, 0.78, function(dataUrl){
+    state.adminPhoto = dataUrl; saveState(); render();
+    showToast('फोटो अपडेट हो गई');
+  });
+}
+function removeAdminPhoto(){ state.adminPhoto = null; saveState(); render(); showToast('फोटो हटा दी गई'); }
+function handleQrUpload(evt){
+  readAndResizeImage(evt.target.files[0], 480, 0.9, function(dataUrl){
+    state.upi.qrImage = dataUrl; saveState(); render();
+    showToast('QR कोड सेव हो गया');
+  });
+}
+function removeQr(){ state.upi.qrImage = null; saveState(); render(); showToast('QR कोड हटा दिया गया'); }
+
+/* ---------- admin: edit member ---------- */
+function openEditMemberModal(id){
+  editTargetId = id;
+  const m = state.members.find(x=>x.id===id); if(!m) return;
+  document.getElementById('editModalTitle').textContent = m.name + ' — संपादित करें';
+  document.getElementById('editNameInput').value = m.name;
+  document.getElementById('editPinInput').value = m.pin;
+  const preview = document.getElementById('editPhotoPreview');
+  preview.innerHTML = m.photo ? `<img src="${m.photo}">` : initials(m.name);
+  preview.dataset.photo = m.photo || '';
+  document.getElementById('editModal').classList.add('show');
+}
+function closeEditModal(){ document.getElementById('editModal').classList.remove('show'); editTargetId = null; }
+function handleEditPhotoUpload(evt){
+  readAndResizeImage(evt.target.files[0], 240, 0.78, function(dataUrl){
+    document.getElementById('editPhotoPreview').innerHTML = `<img src="${dataUrl}">`;
+    document.getElementById('editPhotoPreview').dataset.photo = dataUrl;
+  });
+}
+function saveMemberEdit(){
+  const m = state.members.find(x=>x.id===editTargetId); if(!m) return;
+  const name = document.getElementById('editNameInput').value.trim();
+  const pin = document.getElementById('editPinInput').value.trim();
+  if(!name){ showToast('नाम लिखें'); return; }
+  if(!/^\d{4}$/.test(pin)){ showToast('पिन 4 अंकों का हो'); return; }
+  if(state.members.some(x=>x.id!==m.id && x.name.toLowerCase()===name.toLowerCase())){ showToast('यह नाम पहले से है'); return; }
+  m.name = name; m.pin = pin;
+  const newPhoto = document.getElementById('editPhotoPreview').dataset.photo;
+  if(newPhoto) m.photo = newPhoto;
+  saveState(); closeEditModal(); render();
+  showToast('सदस्य अपडेट हो गया');
+}
+
+/* ---------- UPI + payments ---------- */
+function upiLink(amount, note){
+  const vpa = state.upi && state.upi.vpa;
+  if(!vpa) return null;
+  const pn = encodeURIComponent(state.upi.payeeName || 'VEPL MESS TP-02');
+  const tn = encodeURIComponent(note || 'Mess Payment');
+  return `upi://pay?pa=${encodeURIComponent(vpa)}&pn=${pn}&am=${amount}&cu=INR&tn=${tn}`;
+}
+function saveUpiSettings(){
+  const vpa = document.getElementById('upiVpaInput').value.trim();
+  const pname = document.getElementById('upiNameInput').value.trim();
+  state.upi.vpa = vpa;
+  state.upi.payeeName = pname || 'VEPL MESS TP-02';
+  saveState();
+  showToast('भुगतान सेटिंग सेव हो गई');
+}
+function requestPayment(memberId, mk){
+  const input = document.getElementById('payAmountInput');
+  const amount = parseFloat(input.value);
+  if(!amount || amount<=0){ showToast('सही राशि डालें'); return; }
+  state.payments.push({
+    id: 'p_'+Date.now()+'_'+Math.floor(Math.random()*1000),
+    memberId, month: mk, amount, status:'pending',
+    requestedDate: todayKey()
+  });
+  saveState(); render();
+  showToast('भुगतान अनुरोध भेज दिया गया, एडमिन की पुष्टि का इंतज़ार करें');
+}
+function approvePayment(id){
+  const p = state.payments.find(x=>x.id===id); if(!p) return;
+  const m = state.members.find(x=>x.id===p.memberId); if(!m) return;
+  if(!m.advances) m.advances=[];
+  m.advances.push({ amount:p.amount, date: todayKey(), source:'upi', month:p.month });
+  p.status='approved'; p.decisionDate = todayKey();
+  saveState(); render();
+  showToast('भुगतान स्वीकार किया गया और बिल पास हुआ');
+}
+function rejectPayment(id){
+  const p = state.payments.find(x=>x.id===id); if(!p) return;
+  p.status='rejected'; p.decisionDate = todayKey();
+  saveState(); render();
+  showToast('भुगतान अस्वीकार किया गया');
+}
+
+/* ---------- printable bill ---------- */
+function printBill(memberId, mk){
+  const m = state.members.find(x=>x.id===memberId); if(!m) return;
+  const b = billForMonth(m, mk);
+  const html = `
+    <div style="font-family:Hind,sans-serif;max-width:420px;margin:0 auto;">
+      <h2 style="margin-bottom:2px;">VEPL MESS TP-02</h2>
+      <div style="color:#555;font-size:0.85rem;margin-bottom:14px;">मासिक बिल — ${monthLabel(mk)}</div>
+      <div style="border-top:1px solid #999;border-bottom:1px solid #999;padding:10px 0;margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;"><span>सदस्य का नाम</span><b>${escapeHtml(m.name)}</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>प्रति भोजन दर</span><b>₹${state.rate}</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>कुल भोजन (सुबह+शाम)</span><b>${b.eaten.total} (सु ${b.eaten.subah} / शा ${b.eaten.sham})</b></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:4px 0;"><span>कुल राशि</span><b>₹${b.amountDue}</b></div>
+      <div style="display:flex;justify-content:space-between;padding:4px 0;"><span>इस माह भुगतान</span><b>₹${b.paid}</b></div>
+      <div style="display:flex;justify-content:space-between;padding:10px 0;border-top:1px dashed #999;margin-top:6px;font-size:1.1rem;">
+        <span><b>${b.remaining>0?'शेष देय':'अतिरिक्त जमा'}</b></span><b>₹${Math.abs(b.remaining)}</b>
+      </div>
+      <div style="margin-top:20px;font-size:0.75rem;color:#777;">बिल जनरेट किया गया: ${todayDisplay()}</div>
+    </div>`;
+  document.getElementById('printArea').innerHTML = html;
+  window.print();
+}
+
+/* ---------- main render dispatch ---------- */
+function render(){
+  const chip=document.getElementById('userChip');
+  const tabbar=document.getElementById('tabbar');
+  if(currentUser){
+    if(currentUser.type==='admin'){
+      chip.innerHTML=`<div class="avatar">${state.adminPhoto?`<img src="${state.adminPhoto}">`:'A'}</div><div><span class="user-name">एडमिन</span><span class="role-pill">Admin</span></div>
+        <button class="btn btn-outline btn-sm" onclick="logout()" style="margin-left:8px;">लॉगआउट</button>`;
+      tabbar.style.display='flex';
+      tabbar.innerHTML = ['dashboard::डैशबोर्ड','attendance::उपस्थिति ग्रिड','customers::ग्राहक सूची','bills::बिल व भुगतान','settings::सेटिंग्स']
+        .map(x=>{ const [k,l]=x.split('::'); return `<div class="tab-item ${adminView===k?'active':''}" onclick="switchAdminView('${k}')">${l}</div>`; }).join('');
+    } else {
+      const m=state.members.find(x=>x.id===currentUser.id);
+      chip.innerHTML=`<div class="avatar">${m&&m.photo?`<img src="${m.photo}">`:(m?initials(m.name):'')}</div><div><span class="user-name">${m?escapeHtml(m.name):''}</span><span class="role-pill">Member</span></div>
+        <button class="btn btn-outline btn-sm" onclick="logout()" style="margin-left:8px;">लॉगआउट</button>`;
+      tabbar.style.display='flex';
+      tabbar.innerHTML = ['overview::मेरा प्रोफाइल','attendance::मेरी उपस्थिति','bill::मेरा बिल']
+        .map(x=>{ const [k,l]=x.split('::'); return `<div class="tab-item ${memberView===k?'active':''}" onclick="switchMemberView('${k}')">${l}</div>`; }).join('');
+    }
+  } else {
+    chip.innerHTML=''; tabbar.style.display='none'; tabbar.innerHTML='';
+  }
+
+  if(!currentUser){ renderLogin(); return; }
+  if(currentUser.type==='admin'){ renderAdmin(); return; }
+  renderMember();
+}
+
+/* ---------- login ---------- */
+function renderLogin(){
+  const app=document.getElementById('app');
+  let html = `<div class="login-shell"><div class="login-box">
+    <div class="login-visual">
+      <div>
+        <h3>अपने मेस का हिसाब, एक जगह</h3>
+        <p>हर सदस्य की एडवांस राशि, रोज़ का भोजन, मासिक बिल और UPI भुगतान — सब कुछ आसानी से ट्रैक करें।</p>
+        <div class="feat"><div class="dotm"></div><div>सदस्य खुद अपना हिसाब और बिल देख सकते हैं</div></div>
+        <div class="feat"><div class="dotm"></div><div>फोन से QR स्कैन कर सीधा भुगतान करें</div></div>
+        <div class="feat"><div class="dotm"></div><div>एडमिन भुगतान स्वीकार कर बिल पास करता है</div></div>
+      </div>
+      <div style="font-size:0.72rem;color:#9FB6AF;">VEPL MESS TP-02</div>
+    </div>
+    <div class="login-form-side">
+      <h2>लॉगिन करें</h2>
+      <div class="sub">जारी रखने के लिए अपना विकल्प चुनें</div>
+      <div class="tab-row">
+        <div class="tab-btn ${loginTab==='member'?'active':''}" onclick="switchLoginTab('member')">सदस्य</div>
+        <div class="tab-btn ${loginTab==='register'?'active':''}" onclick="switchLoginTab('register')">नया सदस्य</div>
+        <div class="tab-btn ${loginTab==='admin'?'active':''}" onclick="switchLoginTab('admin')">एडमिन</div>
+      </div>
+      <div class="error-msg" id="loginError"></div>`;
+
+  if(loginTab==='member'){
+    if(state.members.length===0){
+      html += `<div class="empty">अभी कोई सदस्य नहीं है। "नया सदस्य" टैब से रजिस्टर करें।</div>`;
+    } else {
+      html += `<div class="field"><label>अपना नाम चुनें</label>
+        <select id="loginMemberSelect">${state.members.map(m=>`<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('')}</select></div>
+        <div class="field"><label>पिन (4 अंक)</label>
+        <input type="password" id="loginMemberPin" maxlength="4" placeholder="****" onkeydown="if(event.key==='Enter')doMemberLogin()"></div>
+        <button class="btn btn-primary btn-block" onclick="doMemberLogin()">लॉगिन करें</button>`;
+    }
+  } else if(loginTab==='register'){
+    html += `<div class="field"><label>आपका नाम</label><input type="text" id="regName" placeholder="जैसे राहुल शर्मा"></div>
+      <div class="field"><label>पिन बनाएं (4 अंक)</label><input type="password" id="regPin" maxlength="4" placeholder="****" onkeydown="if(event.key==='Enter')doRegister()"></div>
+      <button class="btn btn-primary btn-block" onclick="doRegister()">रजिस्टर करें</button>`;
+  } else {
+    html += `<div class="field"><label>एडमिन पिन</label><input type="password" id="loginAdminPin" maxlength="4" placeholder="****" onkeydown="if(event.key==='Enter')doAdminLogin()"></div>
+      <button class="btn btn-primary btn-block" onclick="doAdminLogin()">एडमिन लॉगिन</button>
+      <div class="hint">डिफ़ॉल्ट पिन: <b>1234</b> (लॉगिन के बाद सेटिंग्स में बदलें)</div>`;
+  }
+  html += `</div></div></div>`;
+  app.innerHTML = html;
+}
+
+/* ---------- member pages ---------- */
+function renderMember(){
+  const app=document.getElementById('app');
+  const m=state.members.find(x=>x.id===currentUser.id);
+  if(!m){ logout(); return; }
+
+  let html = `<div class="profile-head">
+    <div class="avatar-wrap">
+      <div class="profile-avatar">${m.photo?`<img src="${m.photo}">`:initials(m.name)}</div>
+      <label class="avatar-edit-btn" title="फोटो बदलें">✎<input type="file" accept="image/*" class="hidden-file" onchange="handleMemberPhotoUpload(event,'${m.id}')"></label>
+    </div>
+    <div><div class="p-name">${escapeHtml(m.name)}</div><div class="p-sub">सदस्य से जुड़े: ${m.joined?fmtShort(m.joined):'—'} · आज: ${todayDisplay()}</div></div>
+  </div>`;
+
+  if(memberView==='overview'){
+    const dk=todayKey();
+    const todayMeals=state.meals[dk] || {subah:[],sham:[]};
+    const onSubah=(todayMeals.subah||[]).includes(m.id);
+    const onSham=(todayMeals.sham||[]).includes(m.id);
+    const eaten=mealsEatenBy(m.id);
+    const adv=advanceTotal(m);
+    const spent=eaten.total*state.rate;
+    const bal=adv-spent;
+
+    html += `<div class="stat-grid">
+      <div class="stat-card"><div class="label">कुल दिया (एडवांस)</div><div class="value num">₹${adv}</div></div>
+      <div class="stat-card"><div class="label">कुल भोजन लिया</div><div class="value num">${eaten.total}</div></div>
+      <div class="stat-card"><div class="label">कुल उपयोग</div><div class="value num">₹${spent}</div></div>
+      <div class="stat-card ${bal>=0?'success':'danger'}"><div class="label">${bal>=0?'जमा शेष (बचा हुआ)':'आपको देना है'}</div><div class="value num">₹${Math.abs(bal)}</div></div>
+    </div>`;
+
+    html += `<div class="card"><div class="card-title">आज का भोजन दर्ज करें</div>
+      <div class="meal-list"><div class="meal-row">
+        <div class="name">${todayDisplay()}</div>
+        <div class="meal-toggles">
+          <button class="meal-toggle ${onSubah?'on':''}" onclick="toggleMeal('${m.id}','subah')">सुबह ${onSubah?'✓':''}</button>
+          <button class="meal-toggle ${onSham?'on':''}" onclick="toggleMeal('${m.id}','sham')">शाम ${onSham?'✓':''}</button>
+        </div></div></div></div>`;
+
+    html += `<div class="card"><div class="card-title">एडवांस/भुगतान का इतिहास <span class="count">${(m.advances||[]).length} एंट्री</span></div>`;
+    if(!m.advances || m.advances.length===0){
+      html += `<div class="empty">अभी तक कोई एडवांस दर्ज नहीं है।</div>`;
+    } else {
+      html += `<div class="table-wrap"><table><tr><th>तारीख</th><th>माध्यम</th><th>राशि</th></tr>` +
+        m.advances.slice().reverse().map(a=>`<tr><td>${fmtShort(a.date)}</td><td>${a.source==='upi'?'<span class="badge success">UPI</span>':'<span class="badge warn">नकद</span>'}</td><td class="amt-pos">+₹${a.amount}</td></tr>`).join('') +
+        `</table></div>`;
+    }
+    html += `</div>`;
+  } else if(memberView==='attendance'){
+    const dates = last14Dates();
+    html += `<div class="card"><div class="card-title">मेरी उपस्थिति (पिछले 14 दिन)</div>
+      <div class="table-wrap"><table><tr><th>तारीख</th><th>सुबह</th><th>शाम</th></tr>` +
+      dates.map(dk=>{
+        const d=state.meals[dk]||{};
+        const s=(d.subah||[]).includes(m.id);
+        const sh=(d.sham||[]).includes(m.id);
+        return `<tr><td>${fmtShort(dk)}</td><td>${s?'<span class="badge success">लिया</span>':'<span class="badge danger">नहीं</span>'}</td><td>${sh?'<span class="badge success">लिया</span>':'<span class="badge danger">नहीं</span>'}</td></tr>`;
+      }).join('') + `</table></div></div>`;
+  } else if(memberView==='bill'){
+    const months = allKnownMonths();
+    const mk = selectedBillMonth || currentMonthKey();
+    const b = billForMonth(m, mk);
+    const myPayments = state.payments.filter(p=>p.memberId===m.id && p.month===mk).slice().reverse();
+
+    html += `<div class="card">
+      <div class="card-title">मासिक बिल
+        <select style="width:auto;" onchange="changeBillMonth(this.value)">
+          ${months.map(mo=>`<option value="${mo}" ${mo===mk?'selected':''}>${monthLabel(mo)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="receipt">
+        <div class="receipt-row"><span>प्रति भोजन दर</span><b>₹${state.rate}</b></div>
+        <div class="receipt-row"><span>कुल भोजन (सुबह ${b.eaten.subah} / शाम ${b.eaten.sham})</span><b>${b.eaten.total}</b></div>
+        <div class="receipt-row"><span>कुल राशि</span><b>₹${b.amountDue}</b></div>
+        <div class="receipt-row"><span>इस माह भुगतान हुआ</span><b class="amt-pos">₹${b.paid}</b></div>
+        <div class="receipt-row total"><span>${b.remaining>0?'शेष देय राशि':'अतिरिक्त जमा'}</span><span class="${b.remaining>0?'amt-neg':'amt-pos'}">₹${Math.abs(b.remaining)}</span></div>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-secondary btn-sm" onclick="printBill('${m.id}','${mk}')">🖨️ बिल प्रिंट करें</button>
+      </div>
+    </div>`;
+
+    if(b.remaining > 0){
+      const link = upiLink(b.remaining, 'VEPL MESS TP-02 - '+monthLabel(mk));
+      html += `<div class="card"><div class="card-title">भुगतान करें</div>
+        <div class="pay-row">`;
+      if(state.upi.qrImage){
+        html += `<div><img class="qr-preview" src="${state.upi.qrImage}"><div style="font-size:0.72rem;color:var(--text-soft);margin-top:4px;text-align:center;">QR स्कैन करें</div></div>`;
+      }
+      html += `<div style="flex:1;min-width:200px;">`;
+      if(link){
+        html += `<a href="${link}" class="btn btn-primary btn-block" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box;">📱 फोन से UPI ऐप खोलें</a>
+          <div style="font-size:0.74rem;color:var(--text-soft);margin-top:6px;">UPI ID: ${escapeHtml(state.upi.vpa)}</div>`;
+      } else {
+        html += `<div class="empty">एडमिन ने अभी UPI ID सेट नहीं की है। QR स्कैन करके भुगतान करें या एडमिन से संपर्क करें।</div>`;
+      }
+      html += `<div class="field" style="margin-top:14px;"><label>भुगतान की गई राशि (₹)</label><input type="number" id="payAmountInput" value="${b.remaining}" min="1"></div>
+        <button class="btn btn-success btn-block" onclick="requestPayment('${m.id}','${mk}')">✅ मैंने भुगतान कर दिया है</button>
+        <div style="font-size:0.74rem;color:var(--text-soft);margin-top:6px;">भुगतान के बाद एडमिन की पुष्टि का इंतज़ार करें</div>
+      </div></div></div>`;
+    }
+
+    html += `<div class="card"><div class="card-title">भुगतान अनुरोध इतिहास (${monthLabel(mk)})</div>`;
+    if(myPayments.length===0){
+      html += `<div class="empty">इस महीने कोई भुगतान अनुरोध नहीं है।</div>`;
+    } else {
+      html += `<div class="table-wrap"><table><tr><th>दिनांक</th><th>राशि</th><th>स्थिति</th></tr>` +
+        myPayments.map(p=>`<tr><td>${fmtShort(p.requestedDate)}</td><td>₹${p.amount}</td><td>${
+          p.status==='approved'?'<span class="badge success">स्वीकृत</span>':
+          p.status==='rejected'?'<span class="badge danger">अस्वीकृत</span>':
+          '<span class="badge warn">समीक्षा में</span>'
+        }</td></tr>`).join('') + `</table></div>`;
+    }
+    html += `</div>`;
+  }
+
+  html += `<div class="footer-note">भोजन दर: ₹${state.rate} प्रति भोजन · यह डेटा एडमिन के साथ साझा है</div>`;
+  app.innerHTML=html;
+}
+
+/* ---------- admin pages ---------- */
+function renderAdmin(){
+  const app=document.getElementById('app');
+  const dk=todayKey();
+
+  if(adminView==='dashboard'){
+    const todayMeals=state.meals[dk]||{subah:[],sham:[]};
+    const totalMembers=state.members.length;
+    const totalAdvance=state.members.reduce((a,m)=>a+advanceTotal(m),0);
+    const totalPending=state.members.reduce((a,m)=>{const b=balanceOf(m); return a+(b<0?-b:0);},0);
+    const totalCredit=state.members.reduce((a,m)=>{const b=balanceOf(m); return a+(b>0?b:0);},0);
+    const subahCount=(todayMeals.subah||[]).length;
+    const shamCount=(todayMeals.sham||[]).length;
+    const pendingPayments = state.payments.filter(p=>p.status==='pending').length;
+
+    let html = `<div class="page-head"><h2>डैशबोर्ड</h2><p>${todayDisplay()}</p></div>`;
+    html += `<div class="stat-grid">
+      <div class="stat-card"><div class="label">कुल सदस्य</div><div class="value num">${totalMembers}</div></div>
+      <div class="stat-card"><div class="label">कुल एडवांस मिला</div><div class="value num">₹${totalAdvance}</div></div>
+      <div class="stat-card danger"><div class="label">कुल बकाया</div><div class="value num">₹${totalPending}</div></div>
+      <div class="stat-card success"><div class="label">कुल जमा शेष</div><div class="value num">₹${totalCredit}</div></div>
+      <div class="stat-card ${pendingPayments>0?'warn':''}"><div class="label">लंबित भुगतान अनुरोध</div><div class="value num">${pendingPayments}</div></div>
+      <div class="stat-card"><div class="label">आज सुबह / शाम</div><div class="value num">${subahCount}/${shamCount}</div></div>
+    </div>`;
+
+    if(pendingPayments>0){
+      html += `<div class="card" style="border-color:var(--warn);"><div class="card-title">⚠️ ${pendingPayments} भुगतान अनुरोध समीक्षा के लिए बाकी हैं</div>
+        <button class="btn btn-secondary btn-sm" onclick="switchAdminView('bills')">बिल व भुगतान देखें</button></div>`;
+    }
+
+    html += `<div class="card"><div class="card-title">आज का भोजन दर्ज करें <span class="count">${totalMembers} सदस्य</span></div>`;
+    if(state.members.length===0){
+      html += `<div class="empty">पहले "ग्राहक सूची" से सदस्य जोड़ें।</div>`;
+    } else {
+      html += `<div class="meal-list">` + state.members.map(m=>{
+        const onSubah=(todayMeals.subah||[]).includes(m.id);
+        const onSham=(todayMeals.sham||[]).includes(m.id);
+        return `<div class="meal-row"><div class="name"><div class="thumb">${m.photo?`<img src="${m.photo}">`:initials(m.name)}</div>${escapeHtml(m.name)}</div>
+          <div class="meal-toggles">
+            <button class="meal-toggle ${onSubah?'on':''}" onclick="toggleMeal('${m.id}','subah')">सुबह ${onSubah?'✓':''}</button>
+            <button class="meal-toggle ${onSham?'on':''}" onclick="toggleMeal('${m.id}','sham')">शाम ${onSham?'✓':''}</button>
+          </div></div>`;
+      }).join('') + `</div>`;
+    }
+    html += `</div>`;
+    app.innerHTML = html;
+
+  } else if(adminView==='attendance'){
+    let html = `<div class="page-head"><h2>उपस्थिति ग्रिड</h2><p>पिछले 14 दिनों में सबने कब भोजन लिया</p></div>`;
+    html += `<div class="card">`;
+    if(state.members.length===0){
+      html += `<div class="empty">अभी कोई सदस्य नहीं है।</div>`;
+    } else {
+      const dates = last14Dates();
+      html += `<div class="att-grid-wrap"><table class="att-table"><tr><th class="name-col">सदस्य</th>` +
+        dates.map(dk2=>`<th>${fmtShort(dk2)}</th>`).join('') + `</tr>` +
+        state.members.map(m=>{
+          const cells = dates.map(dk2=>{
+            const d=state.meals[dk2]||{};
+            const s=(d.subah||[]).includes(m.id);
+            const sh=(d.sham||[]).includes(m.id);
+            return `<td><div class="att-cell"><div class="dot ${s?'on-subah':''}" title="सुबह"></div><div class="dot ${sh?'on-sham':''}" title="शाम"></div></div></td>`;
+          }).join('');
+          return `<tr><td class="name-col"><div class="thumb">${m.photo?`<img src="${m.photo}">`:initials(m.name)}</div>${escapeHtml(m.name)}</td>${cells}</tr>`;
+        }).join('') + `</table></div>
+        <div class="legend">
+          <span><div class="dot on-subah"></div> सुबह लिया</span>
+          <span><div class="dot on-sham"></div> शाम लिया</span>
+          <span><div class="dot"></div> नहीं लिया</span>
+        </div>`;
+    }
+    html += `</div>`;
+    app.innerHTML = html;
+
+  } else if(adminView==='customers'){
+    let html = `<div class="page-head"><h2>ग्राहक सूची</h2><p>सभी सदस्यों का एडवांस और बकाया हिसाब</p></div>`;
+    html += `<div class="card"><div class="card-title">नया सदस्य जोड़ें</div>
+      <div class="field-row">
+        <div class="field" style="margin-bottom:0;"><label>नाम</label><input type="text" id="newMemberName" placeholder="जैसे सोनू यादव"></div>
+        <div class="field" style="margin-bottom:0;"><label>पिन (4 अंक)</label><input type="password" id="newMemberPin" maxlength="4" placeholder="****"></div>
+        <button class="btn btn-primary" onclick="addMemberAdmin()">+ जोड़ें</button>
+      </div></div>`;
+
+    html += `<div class="card"><div class="card-title">सभी सदस्य <span class="count">${state.members.length}</span></div>`;
+    if(state.members.length===0){
+      html += `<div class="empty">अभी कोई सदस्य नहीं है।</div>`;
+    } else {
+      html += `<div class="table-wrap"><table><tr><th>सदस्य</th><th>जुड़ने की तारीख</th><th>कुल एडवांस</th><th>कुल भोजन</th><th>हिसाब</th><th>कार्रवाई</th></tr>` +
+        state.members.map(m=>{
+          const eaten=mealsEatenBy(m.id); const adv=advanceTotal(m); const bal=balanceOf(m);
+          return `<tr>
+            <td><div class="thumb">${m.photo?`<img src="${m.photo}">`:initials(m.name)}</div>${escapeHtml(m.name)}</td>
+            <td>${m.joined?fmtShort(m.joined):'—'}</td>
+            <td>₹${adv}</td>
+            <td>${eaten.total} (सु ${eaten.subah} / शा ${eaten.sham})</td>
+            <td>${bal>=0?`<span class="badge success">₹${bal} जमा</span>`:`<span class="badge danger">₹${-bal} बकाया</span>`}</td>
+            <td>
+              <button class="btn btn-secondary btn-sm" onclick="openAdvanceModal('${m.id}')">एडवांस</button>
+              <button class="btn btn-secondary btn-sm" onclick="openEditMemberModal('${m.id}')">एडिट</button>
+              <button class="btn btn-danger-ghost" onclick="removeMember('${m.id}')">हटाएं</button>
+            </td>
+          </tr>`;
+        }).join('') + `</table></div>`;
+    }
+    html += `</div>`;
+    app.innerHTML = html;
+
+  } else if(adminView==='bills'){
+    const months = allKnownMonths();
+    const mk = selectedBillMonth || currentMonthKey();
+    let html = `<div class="page-head"><h2>बिल व भुगतान</h2><p>महीने के हिसाब से बिल देखें और भुगतान स्वीकार करें</p></div>`;
+
+    const pending = state.payments.filter(p=>p.status==='pending').slice().reverse();
+    html += `<div class="card"><div class="card-title">लंबित भुगतान अनुरोध <span class="count">${pending.length}</span></div>`;
+    if(pending.length===0){
+      html += `<div class="empty">अभी कोई नया भुगतान अनुरोध नहीं है।</div>`;
+    } else {
+      html += `<div class="table-wrap"><table><tr><th>सदस्य</th><th>महीना</th><th>राशि</th><th>दिनांक</th><th>कार्रवाई</th></tr>` +
+        pending.map(p=>{
+          const mm = state.members.find(x=>x.id===p.memberId);
+          return `<tr>
+            <td><div class="thumb">${mm&&mm.photo?`<img src="${mm.photo}">`:(mm?initials(mm.name):'?')}</div>${mm?escapeHtml(mm.name):'—'}</td>
+            <td>${monthLabel(p.month)}</td>
+            <td>₹${p.amount}</td>
+            <td>${fmtShort(p.requestedDate)}</td>
+            <td>
+              <button class="btn btn-success btn-sm" onclick="approvePayment('${p.id}')">✅ स्वीकार / बिल पास करें</button>
+              <button class="btn btn-danger-ghost" onclick="rejectPayment('${p.id}')">अस्वीकार</button>
+            </td>
+          </tr>`;
+        }).join('') + `</table></div>`;
+    }
+    html += `</div>`;
+
+    html += `<div class="card"><div class="card-title">मासिक बिल सारांश
+        <select style="width:auto;" onchange="changeBillMonth(this.value)">
+          ${months.map(mo=>`<option value="${mo}" ${mo===mk?'selected':''}>${monthLabel(mo)}</option>`).join('')}
+        </select></div>`;
+    if(state.members.length===0){
+      html += `<div class="empty">अभी कोई सदस्य नहीं है।</div>`;
+    } else {
+      html += `<div class="table-wrap"><table><tr><th>सदस्य</th><th>भोजन</th><th>कुल राशि</th><th>भुगतान</th><th>शेष</th><th>बिल</th></tr>` +
+        state.members.map(m=>{
+          const b = billForMonth(m, mk);
+          return `<tr>
+            <td><div class="thumb">${m.photo?`<img src="${m.photo}">`:initials(m.name)}</div>${escapeHtml(m.name)}</td>
+            <td>${b.eaten.total}</td>
+            <td>₹${b.amountDue}</td>
+            <td class="amt-pos">₹${b.paid}</td>
+            <td>${b.remaining>0?`<span class="badge danger">₹${b.remaining} बकाया</span>`:`<span class="badge success">पूरा भुगतान</span>`}</td>
+            <td><button class="btn btn-secondary btn-sm" onclick="printBill('${m.id}','${mk}')">🖨️ प्रिंट</button></td>
+          </tr>`;
+        }).join('') + `</table></div>`;
+    }
+    html += `</div>`;
+    app.innerHTML = html;
+
+  } else if(adminView==='settings'){
+    let html = `<div class="page-head"><h2>सेटिंग्स</h2><p>प्रोफाइल, भुगतान, दर, पिन और सदस्य विवरण प्रबंधित करें</p></div>`;
+
+    html += `<div class="card"><div class="card-title">एडमिन प्रोफाइल फोटो</div>
+      <div style="display:flex;align-items:center;gap:16px;">
+        <div class="avatar-wrap">
+          <div class="profile-avatar" style="width:58px;height:58px;font-size:1.1rem;">${state.adminPhoto?`<img src="${state.adminPhoto}">`:'A'}</div>
+          <label class="avatar-edit-btn" title="फोटो बदलें">✎<input type="file" accept="image/*" class="hidden-file" onchange="handleAdminPhotoUpload(event)"></label>
+        </div>
+        ${state.adminPhoto?`<button class="btn btn-danger-ghost" onclick="removeAdminPhoto()">फोटो हटाएं</button>`:`<span style="color:var(--text-soft);font-size:0.82rem;">✎ आइकन दबाकर फोटो जोड़ें</span>`}
+      </div></div>`;
+
+    html += `<div class="card"><div class="card-title">भुगतान सेटिंग (UPI)</div>
+      <div class="field"><label>UPI ID (VPA)</label><input type="text" id="upiVpaInput" value="${escapeHtml(state.upi.vpa||'')}" placeholder="जैसे veplmess@okhdfcbank"></div>
+      <div class="field"><label>प्राप्तकर्ता का नाम</label><input type="text" id="upiNameInput" value="${escapeHtml(state.upi.payeeName||'')}" placeholder="VEPL MESS TP-02"></div>
+      <button class="btn btn-primary btn-sm" onclick="saveUpiSettings()">सेव करें</button>
+      <div style="margin-top:16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+        <div>
+          ${state.upi.qrImage?`<img class="qr-preview" src="${state.upi.qrImage}">`:`<div class="qr-preview" style="display:flex;align-items:center;justify-content:center;color:var(--text-soft);font-size:0.75rem;text-align:center;padding:8px;">कोई QR अपलोड नहीं है</div>`}
+        </div>
+        <div>
+          <label class="btn btn-secondary btn-sm" style="cursor:pointer;">QR कोड अपलोड करें<input type="file" accept="image/*" class="hidden-file" onchange="handleQrUpload(event)"></label>
+          ${state.upi.qrImage?`<div style="margin-top:8px;"><button class="btn btn-danger-ghost" onclick="removeQr()">QR हटाएं</button></div>`:''}
+          <div style="font-size:0.74rem;color:var(--text-soft);margin-top:8px;max-width:220px;">सदस्य अपने फोन से यह QR स्कैन करके सीधा भुगतान कर सकते हैं।</div>
+        </div>
+      </div></div>`;
+
+    html += `<div class="card"><div class="card-title">प्रति भोजन दर</div>
+      <div class="field" style="max-width:220px;"><label>राशि (₹)</label><input type="number" value="${state.rate}" min="1" onchange="updateRate(this.value)"></div>
+      </div>`;
+    html += `<div class="card"><div class="card-title">एडमिन पिन बदलें</div>
+      <div class="field" style="max-width:220px;"><label>नया 4-अंक पिन</label><input type="password" maxlength="4" placeholder="****" onchange="updateAdminPin(this.value)"></div>
+      </div>`;
+
+    html += `<div class="card"><div class="card-title">सदस्य संपादित करें <span class="count">${state.members.length}</span></div>`;
+    if(state.members.length===0){
+      html += `<div class="empty">अभी कोई सदस्य नहीं है।</div>`;
+    } else {
+      html += `<div class="meal-list">` + state.members.map(m=>`
+        <div class="meal-row">
+          <div class="name"><div class="thumb">${m.photo?`<img src="${m.photo}">`:initials(m.name)}</div>${escapeHtml(m.name)}</div>
+          <button class="btn btn-secondary btn-sm" onclick="openEditMemberModal('${m.id}')">नाम, पिन व फोटो एडिट करें</button>
+        </div>`).join('') + `</div>`;
+    }
+    html += `</div>`;
+    app.innerHTML = html;
+  }
+}
+
+loadState();
+</script>
+</body>
+</html>
